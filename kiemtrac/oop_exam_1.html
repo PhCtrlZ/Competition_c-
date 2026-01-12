@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề thi OOP C++ - Đề số 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .timer-container {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            padding: 20px;
+            border-bottom: 3px solid #f0f0f0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .timer {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .timer.warning {
+            color: #ff9800;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer.danger {
+            color: #f44336;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .exam-content {
+            padding: 30px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            background: #e8eaf6;
+            padding-left: 20px;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .buttons {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        
+        .result h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .score.excellent { color: #4caf50; }
+        .score.good { color: #2196f3; }
+        .score.pass { color: #ff9800; }
+        .score.fail { color: #f44336; }
+        
+        .details {
+            margin-top: 20px;
+            text-align: left;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .detail-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        
+        .correct { background: #c8e6c9; }
+        .incorrect { background: #ffcdd2; }
+        
+        .clock-icon {
+            font-size: 1.5em;
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Kiểm tra OOP C++ - Đề số 1</h1>
+            <p>Thời gian: 5 phút | 10 câu hỏi | Mỗi câu 1 điểm</p>
+        </div>
+        
+        <div class="timer-container">
+            <div class="timer" id="timer">
+                <span class="clock-icon">⏱️</span>
+                <span id="time-display">05:00</span>
+            </div>
+            <div class="info-text">
+                Hết giờ sẽ tự động nộp bài!
+            </div>
+        </div>
+        
+        <div class="exam-content" id="exam-content">
+            <div class="question">
+                <h3>Câu 1: Trong C++, class và object có mối quan hệ như thế nào?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q1" value="a">
+                        A. Class là biến, Object là hàm
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="b">
+                        B. Class là bản thiết kế, Object là sản phẩm được tạo từ bản thiết kế
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="c">
+                        C. Class và Object là một
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="d">
+                        D. Object là cha của Class
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 2: Constructor trong C++ có đặc điểm gì?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q2" value="a">
+                        A. Có kiểu trả về void
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="b">
+                        B. Tên giống hệt tên class và không có kiểu trả về
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="c">
+                        C. Phải được gọi thủ công
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="d">
+                        D. Chỉ có thể có một constructor
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 3: Từ khóa 'public:' trong class nghĩa là gì?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q3" value="a">
+                        A. Chỉ class con mới truy cập được
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="b">
+                        B. Chỉ trong class mới truy cập được
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="c">
+                        C. Ai cũng có thể truy cập được
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="d">
+                        D. Không ai truy cập được
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 4: Để truy cập thuộc tính của object, ta dùng toán tử nào?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q4" value="a">
+                        A. Dấu chấm (.)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="b">
+                        B. Dấu hai chấm (:)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="c">
+                        C. Dấu phẩy (,)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="d">
+                        D. Dấu chấm phẩy (;)
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 5: Private members của class có thể được truy cập từ đâu?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q5" value="a">
+                        A. Từ mọi nơi
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="b">
+                        B. Chỉ từ trong class đó
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="c">
+                        C. Từ class con
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="d">
+                        D. Từ main function
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 6: Cú pháp kế thừa trong C++ là gì?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q6" value="a">
+                        A. class Con extends Cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="b">
+                        B. class Con : public Cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="c">
+                        C. class Con implements Cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="d">
+                        D. class Con inherits Cha
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 7: Getter method dùng để làm gì?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q7" value="a">
+                        A. Xóa giá trị private
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="b">
+                        B. Đọc giá trị private
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="c">
+                        C. Tạo object mới
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="d">
+                        D. Kế thừa từ class cha
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 8: Protected members có thể được truy cập từ đâu?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q8" value="a">
+                        A. Chỉ trong class
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="b">
+                        B. Trong class và class con
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="c">
+                        C. Từ mọi nơi
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="d">
+                        D. Không thể truy cập
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 9: Virtual function dùng để làm gì?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q9" value="a">
+                        A. Tạo biến ảo
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q9" value="b">
+                        B. Cho phép class con override phương thức của class cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q9" value="c">
+                        C. Xóa class
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q9" value="d">
+                        D. Tạo constructor
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Câu 10: Constructor của class con phải làm gì với constructor của class cha?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q10" value="a">
+                        A. Không cần quan tâm
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q10" value="b">
+                        B. Phải gọi constructor của class cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q10" value="c">
+                        C. Phải xóa constructor của class cha
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q10" value="d">
+                        D. Phải đổi tên constructor của class cha
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button onclick="submitExam()">Nộp bài</button>
+            <button onclick="resetExam()">Làm lại</button>
+        </div>
+        
+        <div class="result" id="result">
+            <h2>Kết quả bài thi</h2>
+            <div class="score" id="score"></div>
+            <div class="details" id="details"></div>
+            <button onclick="retakeExam()">Làm lại</button>
+        </div>
+    </div>
+    
+    <script>
+        let timeLeft = 300; // 5 phút = 300 giây
+        let timerInterval;
+        let examSubmitted = false;
+        
+        const answers = {
+            q1: 'b',
+            q2: 'b',
+            q3: 'c',
+            q4: 'a',
+            q5: 'b',
+            q6: 'b',
+            q7: 'b',
+            q8: 'b',
+            q9: 'b',
+            q10: 'b'
+        };
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                    return;
+                }
+                
+                timeLeft--;
+                updateTimerDisplay();
+                
+                // Cảnh báo khi còn 1 phút
+                if (timeLeft <= 60 && timeLeft > 30) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                // Cảnh báo nguy hiểm khi còn 30 giây
+                else if (timeLeft <= 30) {
+                    document.getElementById('timer').classList.remove('warning');
+                    document.getElementById('timer').classList.add('danger');
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('time-display').textContent = display;
+        }
+        
+        function submitExam() {
+            if (examSubmitted) return;
+            examSubmitted = true;
+            
+            clearInterval(timerInterval);
+            
+            let score = 0;
+            let details = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const questionName = `q${i}`;
+                const userAnswer = document.querySelector(`input[name="${questionName}"]:checked`);
+                const correctAnswer = answers[questionName];
+                
+                if (userAnswer && userAnswer.value === correctAnswer) {
+                    score++;
+                    details += `<div class="detail-item correct">✓ Câu ${i}: Đúng</div>`;
+                } else {
+                    details += `<div class="detail-item incorrect">✗ Câu ${i}: Sai (Đáp án đúng: ${correctAnswer.toUpperCase()})</div>`;
+                }
+            }
+            
+            showResult(score, details);
+        }
+        
+        function autoSubmit() {
+            if (examSubmitted) return;
+            alert('⏰ Hết giờ! Bài thi được nộp tự động.');
+            submitExam();
+        }
+        
+        function showResult(score, details) {
+            document.getElementById('exam-content').style.display = 'none';
+            document.querySelector('.buttons').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            const scoreElement = document.getElementById('score');
+            scoreElement.textContent = `${score}/10`;
+            
+            if (score >= 9) {
+                scoreElement.className = 'score excellent';
+                scoreElement.textContent += ' - Xuất sắc! 🎉';
+            } else if (score >= 7) {
+                scoreElement.className = 'score good';
+                scoreElement.textContent += ' - Tốt! 👏';
+            } else if (score >= 5) {
+                scoreElement.className = 'score pass';
+                scoreElement.textContent += ' - Đạt! 👍';
+            } else {
+                scoreElement.className = 'score fail';
+                scoreElement.textContent += ' - Cần cải thiện! 💪';
+            }
+            
+            document.getElementById('details').innerHTML = details;
+        }
+        
+        function resetExam() {
+            if (!confirm('Bạn có chắc muốn làm lại? Bài làm hiện tại sẽ bị xóa!')) return;
+            retakeExam();
+        }
+        
+        function retakeExam() {
+            location.reload();
+        }
+        
+        // Bắt đầu đếm giờ khi trang load
+        window.onload = function() {
+            startTimer();
+        };
+        
+        // Cảnh báo khi người dùng muốn rời trang
+        window.onbeforeunload = function() {
+            if (!examSubmitted && timeLeft > 0) {
+                return 'Bạn chưa nộp bài. Bạn có chắc muốn rời khỏi trang?';
+            }
+        };
+    </script>
+</body>
+</html>

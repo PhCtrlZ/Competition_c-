@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm Tra C++ - Đề 4</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .timer {
+            font-size: 48px;
+            font-weight: bold;
+            background: white;
+            color: #fa709a;
+            padding: 15px 30px;
+            border-radius: 15px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .timer.warning {
+            color: #ff9800;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer.danger {
+            color: #f44336;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #fa709a;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            background: #fff3e0;
+            transform: translateX(5px);
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .option label {
+            cursor: pointer;
+            display: block;
+            padding: 5px;
+            font-size: 16px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn-reset {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: #ff5252;
+            transform: translateY(-3px);
+        }
+        
+        .result {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border-radius: 20px;
+            margin: 20px;
+        }
+        
+        .result h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .student-info {
+            padding: 20px;
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .student-info h3 {
+            color: #fa709a;
+            margin-bottom: 15px;
+        }
+        
+        .student-info input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .student-info input:focus {
+            outline: none;
+            border-color: #fa709a;
+            box-shadow: 0 0 0 3px rgba(250, 112, 154, 0.1);
+        }
+        
+        .expired-message {
+            display: none;
+            background: #f44336;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 10px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 KIỂM TRA C++ CƠ BẢN - ĐỀ 4</h1>
+            <p style="margin-top: 10px; font-size: 18px;">Thời gian: 5 phút | 10 câu hỏi</p>
+            <div class="timer-container">
+                <div class="timer" id="timer">05:00</div>
+            </div>
+        </div>
+        
+        <div class="student-info">
+            <h3>Thông tin sinh viên:</h3>
+            <input type="text" id="studentName" placeholder="Nhập họ tên..." required>
+            <input type="text" id="studentId" placeholder="Nhập MSSV..." style="margin-top: 10px;" required>
+        </div>
+        
+        <div class="expired-message" id="expiredMessage">
+            ⏰ HẾT GIỜ! BÀI LÀM CỦA BẠN ĐƯỢC 0 ĐIỂM!
+        </div>
+        
+        <div class="content" id="quizContent">
+            <!-- Câu 1 -->
+            <div class="question">
+                <h3>Câu 1: Trong cấu trúc chương trình C++ chuẩn, khối khai báo thường chứa:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q1" value="a">a) Chỉ có thư viện</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q1" value="b">b) Thư viện, biến toàn cục, prototype hàm</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q1" value="c">c) Chỉ có hàm main</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q1" value="d">d) Định nghĩa hàm</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 2 -->
+            <div class="question">
+                <h3>Câu 2: Để rút gọn phân số, ta cần tìm:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q2" value="a">a) BCNN của tử và mẫu</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q2" value="b">b) UCLN của tử và mẫu</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q2" value="c">c) Tích của tử và mẫu</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q2" value="d">d) Hiệu của tử và mẫu</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 3 -->
+            <div class="question">
+                <h3>Câu 3: Cho hàm void Swap(int &a, int &b); Sau khi gọi Swap(x, y), giá trị x và y sẽ:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q3" value="a">a) Không thay đổi</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q3" value="b">b) Được hoán đổi cho nhau</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q3" value="c">c) Đều bằng 0</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q3" value="d">d) Bị lỗi</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 4 -->
+            <div class="question">
+                <h3>Câu 4: Để tính khoảng cách 2 điểm (x1,y1) và (x2,y2), công thức nào đúng?</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q4" value="a">a) sqrt((x2-x1) + (y2-y1))</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q4" value="b">b) sqrt((x2-x1)^2 + (y2-y1)^2)</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q4" value="c">c) (x2-x1)^2 + (y2-y1)^2</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q4" value="d">d) abs(x2-x1) + abs(y2-y1)</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 5 -->
+            <div class="question">
+                <h3>Câu 5: Biến toàn cục được khởi tạo mặc định với giá trị:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q5" value="a">a) Giá trị ngẫu nhiên</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q5" value="b">b) 0 (với kiểu số)</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q5" value="c">c) -1</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q5" value="d">d) Không được khởi tạo</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 6 -->
+            <div class="question">
+                <h3>Câu 6: Để sử dụng hàm sqrt(), cần include thư viện nào?</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q6" value="a">a) #include &lt;iostream&gt;</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q6" value="b">b) #include &lt;cmath&gt;</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q6" value="c">c) #include &lt;string&gt;</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q6" value="d">d) #include &lt;cstdlib&gt;</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 7 -->
+            <div class="question">
+                <h3>Câu 7: Struct SoPhuc { float thuc; float ao; }; dùng để biểu diễn:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q7" value="a">a) Số nguyên</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q7" value="b">b) Số thực</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q7" value="c">c) Số phức</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q7" value="d">d) Phân số</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 8 -->
+            <div class="question">
+                <h3>Câu 8: Biến cục bộ có thể trùng tên với biến toàn cục không?</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q8" value="a">a) Không thể</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q8" value="b">b) Có thể, biến cục bộ sẽ che biến toàn cục</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q8" value="c">c) Có thể, biến toàn cục sẽ che biến cục bộ</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q8" value="d">d) Gây lỗi biên dịch</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 9 -->
+            <div class="question">
+                <h3>Câu 9: Khi nào sử dụng void cho hàm?</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q9" value="a">a) Khi hàm trả về số nguyên</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q9" value="b">b) Khi hàm không trả về giá trị</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q9" value="c">c) Khi hàm trả về số thực</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q9" value="d">d) Khi hàm có tham số</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Câu 10 -->
+            <div class="question">
+                <h3>Câu 10: Để cộng hai phân số a/b và c/d, kết quả tử số là:</h3>
+                <div class="options">
+                    <div class="option">
+                        <label><input type="radio" name="q10" value="a">a) a + c</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q10" value="b">b) a*d + b*c</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q10" value="c">c) a*c</label>
+                    </div>
+                    <div class="option">
+                        <label><input type="radio" name="q10" value="d">d) a + b + c + d</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-submit" onclick="submitQuiz()">Nộp bài</button>
+            <button class="btn btn-reset" onclick="resetQuiz()">Làm lại</button>
+        </div>
+        
+        <div class="result" id="result">
+            <h2>🎉 KẾT QUẢ</h2>
+            <div class="score" id="score">0/10</div>
+            <p id="message"></p>
+            <p id="studentResult"></p>
+        </div>
+    </div>
+    
+    <script>
+        let timeLeft = 300; // 5 phút = 300 giây
+        let timerInterval;
+        let isSubmitted = false;
+        
+        // Đáp án đúng
+        const answers = {
+            q1: 'b',
+            q2: 'b',
+            q3: 'b',
+            q4: 'b',
+            q5: 'b',
+            q6: 'b',
+            q7: 'c',
+            q8: 'b',
+            q9: 'b',
+            q10: 'b'
+        };
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeExpired();
+                    return;
+                }
+                
+                timeLeft--;
+                updateTimerDisplay();
+                
+                // Cảnh báo khi còn 1 phút
+                if (timeLeft <= 60 && timeLeft > 30) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                // Cảnh báo nguy hiểm khi còn 30 giây
+                else if (timeLeft <= 30) {
+                    document.getElementById('timer').classList.remove('warning');
+                    document.getElementById('timer').classList.add('danger');
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = display;
+        }
+        
+        function timeExpired() {
+            if (!isSubmitted) {
+                isSubmitted = true;
+                document.getElementById('quizContent').style.display = 'none';
+                document.getElementById('expiredMessage').style.display = 'block';
+                document.querySelector('.controls').style.display = 'none';
+                
+                // Hiển thị kết quả 0 điểm
+                setTimeout(() => {
+                    document.getElementById('expiredMessage').style.display = 'none';
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('score').textContent = '0/10';
+                    document.getElementById('message').textContent = 'Bạn đã hết thời gian làm bài!';
+                    
+                    const name = document.getElementById('studentName').value || 'Không có tên';
+                    const id = document.getElementById('studentId').value || 'Không có MSSV';
+                    document.getElementById('studentResult').textContent = `Sinh viên: ${name} - MSSV: ${id}`;
+                }, 2000);
+            }
+        }
+        
+        function submitQuiz() {
+            if (isSubmitted) return;
+            
+            const name = document.getElementById('studentName').value;
+            const id = document.getElementById('studentId').value;
+            
+            if (!name || !id) {
+                alert('Vui lòng nhập đầy đủ thông tin sinh viên!');
+                return;
+            }
+            
+            isSubmitted = true;
+            clearInterval(timerInterval);
+            
+            let score = 0;
+            for (let q in answers) {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                if (selected && selected.value === answers[q]) {
+                    score++;
+                }
+            }
+            
+            document.getElementById('quizContent').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            document.querySelector('.student-info').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            document.getElementById('score').textContent = `${score}/10`;
+            document.getElementById('studentResult').textContent = `Sinh viên: ${name} - MSSV: ${id}`;
+            
+            let message = '';
+            if (score >= 9) message = 'Xuất sắc! 🌟';
+            else if (score >= 7) message = 'Giỏi! 👏';
+            else if (score >= 5) message = 'Khá! 👍';
+            else if (score >= 4) message = 'Trung bình! 📚';
+            else message = 'Cần cố gắng hơn! 💪';
+            
+            document.getElementById('message').textContent = message;
+        }
+        
+        function resetQuiz() {
+            location.reload();
+        }
+        
+        // Bắt đầu đếm giờ khi trang được tải
+        window.onload = function() {
+            startTimer();
+        };
+        
+        // Ngăn chặn việc thoát trang khi đang làm bài
+        window.onbeforeunload = function() {
+            if (!isSubmitted && timeLeft > 0) {
+                return "Bạn chưa nộp bài. Bạn có chắc muốn rời khỏi trang?";
+            }
+        };
+    </script>
+</body>
+</html>
